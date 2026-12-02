@@ -182,10 +182,15 @@ class Detector(object):
     def _extract_ngrams(self):
         '''Extract n-grams from target text.'''
         RANGE = list(xrange(1, NGram.N_GRAM + 1))
+        # Profiles store lowercase interior n-grams; all-uppercase text would
+        # otherwise be skipped as capitalword acronyms by NGram.add_char.
+        text = self.text
+        if len(text) > 1 and text.isupper():
+            text = text.lower()
 
         result = []
         ngram = NGram()
-        for ch in self.text:
+        for ch in text:
             ngram.add_char(ch)
             if ngram.capitalword:
                 continue
