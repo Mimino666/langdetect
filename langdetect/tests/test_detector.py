@@ -2,7 +2,7 @@ import unittest
 
 import six
 
-from langdetect.detector_factory import DetectorFactory
+from langdetect.detector_factory import DetectorFactory, PROFILES_DIRECTORY
 from langdetect.utils.lang_profile import LangProfile
 
 
@@ -66,3 +66,37 @@ class DetectorTest(unittest.TestCase):
         self.assertEqual(len(langlist), 2)
         self.assertEqual(langlist[0], 'lang1')
         self.assertEqual(langlist[1], 'lang2')
+
+    def test_all_uppercase_detection(self):
+        factory = DetectorFactory()
+        factory.load_profile(PROFILES_DIRECTORY)
+        factory.set_seed(0)
+
+        for text, expected in [
+            (
+                six.u('ZANIMA ME CENA PREMIUM HI\u0160IC, BLIZU MORJA, IMAMO TUDI PSA.'),
+                ('sl', 'hr'),
+            ),
+            ('BONJOUR COMMENT ALLEZ VOUS AUJOURD HUI', ('fr',)),
+            ('ESTO ES UNA PRUEBA EN ESPANOL', ('es',)),
+            ('CIAO COME STAI OGGI', ('it',)),
+        ]:
+            detector = factory.create()
+            detector.append(text)
+            self.assertIn(detector.detect(), expected)
+
+        detector = factory.create()
+        detector.append(
+            '\n  THIS IS AN ENGLISH SENTENCE. EVERY LETTER IS CAPITALIZED!!!'
+            ' AMAZING.\n  '
+        )
+        probs = detector.get_probabilities()
+        self.assertEqual(probs[0].lang, 'en')
+        self.assertGreater(probs[0].prob, 0.99)
+
+    def test_mixed_case_acronym_still_skipped(self):
+        detector = self.factory.create()
+        detector.append('a IBM')
+        ngrams = detector._extract_ngrams()
+        self.assertIn('a', ngrams)
+        self.assertNotIn('BM', ngrams)
