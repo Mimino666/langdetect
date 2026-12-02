@@ -21,7 +21,7 @@ setup(
     packages=['langdetect', 'langdetect.utils', 'langdetect.tests'],
     include_package_data=True,
     install_requires=['six'],
-    license='MIT',
+    license='Apache-2.0',
     classifiers=[
         'Development Status :: 5 - Production/Stable',
         'Intended Audience :: Developers',
