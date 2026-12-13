@@ -105,7 +105,9 @@ class Detector(object):
         text = self.MAIL_RE.sub(' ', text)
         text = NGram.normalize_vi(text)
         pre = 0
-        for i in xrange(min(len(text), self.max_text_length)):
+        for i in xrange(len(text)):
+            if len(self.text) >= self.max_text_length:
+                break
             ch = text[i]
             if ch != ' ' or pre != ' ':
                 self.text += ch
