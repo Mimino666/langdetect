@@ -51,6 +51,20 @@ class DetectorTest(unittest.TestCase):
         detect.append(six.u('\u3042\u3042\u3042\u3042a'))
         self.assertEqual(detect.detect(), 'ja')
 
+    def test_max_text_length_caps_total_across_appends(self):
+        detect = self.factory.create()
+        detect.set_max_text_length(10)
+        detect.append('a' * 100)
+        detect.append('b' * 100)
+        self.assertEqual(detect.text, 'a' * 10)
+
+    def test_max_text_length_allows_partial_second_append(self):
+        detect = self.factory.create()
+        detect.set_max_text_length(10)
+        detect.append('a' * 6)
+        detect.append('b' * 100)
+        self.assertEqual(detect.text, 'a' * 6 + 'b' * 4)
+
     def test_lang_list(self):
         langlist = self.factory.get_lang_list()
         self.assertEqual(len(langlist), 3)
