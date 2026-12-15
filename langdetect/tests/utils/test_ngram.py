@@ -258,3 +258,16 @@ class NGramTest(unittest.TestCase):
         self.assertEqual(NGram.normalize_vi(six.u('\u01A1\u0323')), six.u('\u1EE3'))
         self.assertEqual(NGram.normalize_vi(six.u('\u01AF\u0323')), six.u('\u1EF0'))
         self.assertEqual(NGram.normalize_vi(six.u('\u01B0\u0323')), six.u('\u1EF1'))
+
+    def test_normalize_vietnamese_mismatched_table(self):
+        # Regression test for #102: a normalization table shorter than
+        # TO_NORMALIZE_VI_CHARS used to raise IndexError from
+        # normalize_vi. The original characters must pass through.
+        original = NGram.NORMALIZED_VI_CHARS
+        try:
+            NGram.NORMALIZED_VI_CHARS = [row[:1] for row in original]
+            self.assertEqual(
+                NGram.normalize_vi(six.u('\u0045\u0300')),
+                six.u('\u0045\u0300'))
+        finally:
+            NGram.NORMALIZED_VI_CHARS = original

@@ -104,7 +104,15 @@ class NGram(object):
         def repl(m):
             alphabet = cls.TO_NORMALIZE_VI_CHARS.find(m.group(1))
             dmark = cls.DMARK_CLASS.find(m.group(2))  # Diacritical Mark
-            return cls.NORMALIZED_VI_CHARS[dmark][alphabet]
+            if alphabet < 0 or dmark < 0:
+                return m.group(0)
+            try:
+                return cls.NORMALIZED_VI_CHARS[dmark][alphabet]
+            except IndexError:
+                # A mismatched normalization table must not crash
+                # detection with an IndexError (see issue #102);
+                # leave the original characters unchanged.
+                return m.group(0)
         return cls.ALPHABET_WITH_DMARK.sub(repl, text)
 
     NORMALIZED_VI_CHARS = [
