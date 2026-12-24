@@ -104,6 +104,8 @@ class Detector(object):
         text = self.URL_RE.sub(' ', text)
         text = self.MAIL_RE.sub(' ', text)
         text = NGram.normalize_vi(text)
+        if text:
+            self.langprob = None
         pre = 0
         for i in xrange(min(len(text), self.max_text_length)):
             ch = text[i]

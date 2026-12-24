@@ -36,6 +36,13 @@ class DetectorTest(unittest.TestCase):
         detect.append('a')
         self.assertEqual(detect.detect(), 'en')
 
+    def test_append_after_detection(self):
+        detector = self.factory.create()
+        detector.append('a')
+        self.assertEqual(detector.detect(), 'en')
+        detector.append(self.TRAINING_JA)
+        self.assertEqual(detector.detect(), 'ja')
+
     def test_detector2(self):
         detect = self.factory.create()
         detect.append('b d')
